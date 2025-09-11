@@ -1,209 +1,468 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <title>EventPro - Event Management Dashboard</title>
+  <meta charset="utf-8" />
+  <title>ProAudio+Lighting — Professional Sound & Stage Dashboard</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
   <style>
-    body {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background: #f9f9f9;
-      color: #333;
-      scroll-behavior: smooth;
+    /* --- Basic reset & fonts --- */
+    :root{
+      --accent1: #00c2ff;
+      --accent2: #7b61ff;
+      --bg: #0f1724;
+      --card: #0b1220;
+      --glass: rgba(255,255,255,0.06);
+      --muted: #99a0b3;
+      --glass-border: rgba(255,255,255,0.04);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background: linear-gradient(180deg,#071026 0%, #081226 40%, #071a2f 100%);
+      color:#e6eef8;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.4;
+      padding-bottom:80px;
     }
 
-    header {
-      background: linear-gradient(135deg, #ff6a00, #ee0979);
-      padding: 20px 40px;
-      color: white;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
+    /* --- Header / Nav --- */
+    header{
+      position:sticky;top:0;z-index:1000;
+      backdrop-filter: blur(6px);
+      background: linear-gradient(180deg, rgba(11,18,32,0.55), rgba(6,10,16,0.25));
+      border-bottom: 1px solid rgba(255,255,255,0.03);
+      padding:18px 28px;
+      display:flex;align-items:center;justify-content:space-between;
     }
-
-    header h1 {
-      margin: 0;
-      font-size: 1.8rem;
+    .brand{display:flex;gap:14px;align-items:center}
+    .logo{
+      width:48px;height:48px;border-radius:10px;
+      background:linear-gradient(135deg,var(--accent1),var(--accent2));
+      display:flex;align-items:center;justify-content:center;font-weight:700;
+      color:#021024;font-size:18px;box-shadow:0 6px 18px rgba(123,97,255,0.18);
     }
+    nav a{color:var(--muted);margin-left:18px;text-decoration:none;font-weight:600}
+    nav a:hover{color:var(--accent1)}
 
-    nav a {
-      color: white;
-      margin-left: 20px;
-      text-decoration: none;
-      font-weight: bold;
-      transition: 0.3s;
+    /* --- Hero --- */
+    .hero{
+      max-width:1200px;margin:28px auto;padding:28px;border-radius:14px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid var(--glass-border);
+      display:grid;grid-template-columns:1fr 420px;gap:22px;align-items:center;
     }
-
-    nav a:hover {
-      color: #ffd700;
+    .hero .title{padding:8px 14px}
+    .title h1{font-size:28px;color:linear-gradient(90deg,var(--accent1),var(--accent2));letter-spacing:0.2px}
+    h1{font-size:28px;margin-bottom:6px;color:#fff}
+    .subtitle{color:var(--muted);margin-bottom:12px}
+    .hero p{color:var(--muted)}
+    .cta-row{display:flex;gap:12px;margin-top:14px}
+    .btn{
+      padding:12px 16px;border-radius:999px;border:0;cursor:pointer;font-weight:700;
+      background:linear-gradient(90deg,var(--accent1),var(--accent2));
+      color:#021024;box-shadow:0 8px 30px rgba(0,194,255,0.12);
+      transition:transform .18s ease;
     }
-
-    section {
-      padding: 60px 20px;
-      text-align: center;
+    .btn.secondary{
+      background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);
     }
+    .btn:active{transform:translateY(2px)}
 
-    section h2 {
-      font-size: 2rem;
-      margin-bottom: 20px;
-      color: #ff6a00;
+    /* hero stats */
+    .stats{display:flex;gap:12px;margin-top:14px}
+    .stat{background:var(--card);padding:12px;border-radius:10px;min-width:110px;text-align:center}
+    .stat .num{font-size:18px;color:#fff;font-weight:700}
+    .stat .lbl{color:var(--muted);font-size:13px}
+
+    /* --- Grid layout --- */
+    .wrap{max-width:1200px;margin:26px auto;display:grid;grid-template-columns:1fr 360px;gap:20px;padding:0 18px}
+    .main{background:transparent}
+    .side{position:sticky;top:90px;height:fit-content}
+
+    /* --- Cards --- */
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));border-radius:12px;padding:16px;border:1px solid var(--glass-border);box-shadow: 0 8px 30px rgba(2,6,16,0.6);margin-bottom:18px}
+    .card h3{margin-bottom:10px;color:#fff}
+    .muted{color:var(--muted);font-size:14px}
+
+    /* --- Equipment catalog --- */
+    .equip-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .equip{
+      display:flex;gap:12px;align-items:center;padding:12px;border-radius:10px;background:rgba(255,255,255,0.01);
+      transition:transform .18s ease, box-shadow .18s ease;cursor:pointer;
     }
-
-    /* Services */
-    .services {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-      gap: 20px;
+    .equip:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,0.5)}
+    .equip .thumb{
+      width:88px;height:64px;border-radius:8px;flex-shrink:0;overflow:hidden;border:1px solid rgba(255,255,255,0.03)
     }
+    .equip img{width:100%;height:100%;object-fit:cover}
+    .equip .info{flex:1}
+    .equip .info .name{font-weight:700;color:#fff}
+    .equip .info .spec{color:var(--muted);font-size:13px;margin-top:6px}
 
-    .service-card {
-      background: white;
-      padding: 20px;
-      border-radius: 15px;
-      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
-      transition: 0.3s;
-      cursor: pointer;
+    /* --- Filters row --- */
+    .filters{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+    .chip{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,0.02);border:1px solid rgba(255,255,255,0.02);cursor:pointer}
+    .chip.active{background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#021024;border:0}
+
+    /* --- Gallery --- */
+    .gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+    .gallery img{width:100%;height:140px;object-fit:cover;border-radius:10px;cursor:pointer;transition:transform .18s}
+    .gallery img:hover{transform:scale(1.03)}
+
+    /* --- Program setups --- */
+    .setup-list{display:flex;flex-direction:column;gap:12px}
+    .setup{
+      display:flex;align-items:center;gap:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.005));
+      border:1px solid rgba(255,255,255,0.02)
     }
+    .setup .badge{min-width:96px;text-align:center;padding:8px;border-radius:10px;font-weight:700}
 
-    .service-card:hover {
-      transform: translateY(-8px);
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+    .small{font-size:13px;color:var(--muted)}
+
+    /* --- Contact form --- */
+    form .row{display:flex;gap:10px}
+    input,textarea,select{
+      width:100%;padding:10px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:#eaf4ff;
+      outline:none;font-size:14px;
     }
+    textarea{min-height:110px;resize:vertical}
+    .submit-row{display:flex;justify-content:space-between;align-items:center;gap:12px}
 
-    /* Portfolio */
-    .portfolio {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-      gap: 20px;
+    /* --- Floating request button / chat --- */
+    .float-btn{
+      position:fixed;right:20px;bottom:22px;background:linear-gradient(90deg,var(--accent1),var(--accent2));
+      color:#021024;padding:14px;border-radius:999px;font-weight:800;cursor:pointer;box-shadow:0 16px 40px rgba(0,194,255,0.12);
+      display:flex;align-items:center;gap:10px;border:none;z-index:1500;
     }
+    .float-btn .pulse{width:10px;height:10px;border-radius:50%;background:#021024;opacity:.9}
 
-    .portfolio img {
-      width: 100%;
-      height: 200px;
-      object-fit: cover;
-      border-radius: 15px;
-      transition: transform 0.3s;
+    /* --- Modal viewer --- */
+    .modal{
+      position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg,rgba(2,6,16,0.6),rgba(2,6,16,0.85));z-index:1400;
     }
+    .modal.show{display:flex}
+    .modal .inner{max-width:1000px;width:95%;max-height:92%;background:var(--card);border-radius:12px;padding:12px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 20px 40px rgba(2,6,16,0.7);overflow:auto}
+    .modal img{width:100%;height:auto;border-radius:8px}
 
-    .portfolio img:hover {
-      transform: scale(1.05);
-    }
-
-    /* Contact */
-    form {
-      max-width: 500px;
-      margin: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 15px;
-    }
-
-    input, textarea {
-      padding: 12px;
-      border: 1px solid #ccc;
-      border-radius: 10px;
-      outline: none;
-      font-size: 1rem;
-    }
-
-    textarea {
-      resize: none;
-      height: 100px;
-    }
-
-    .btn {
-      padding: 12px;
-      border: none;
-      border-radius: 30px;
-      background: linear-gradient(135deg, #ff6a00, #ee0979);
-      color: white;
-      font-weight: bold;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    .btn:hover {
-      transform: scale(1.05);
-      box-shadow: 0 5px 15px rgba(0,0,0,0.3);
-    }
-
-    footer {
-      background: #333;
-      color: white;
-      text-align: center;
-      padding: 15px;
-      margin-top: 30px;
+    /* --- Responsive --- */
+    @media (max-width:980px){
+      .hero{grid-template-columns:1fr; padding:18px}
+      .wrap{grid-template-columns:1fr}
+      .side{position:relative;top:0}
+      nav a{display:none}
     }
   </style>
 </head>
 <body>
+
   <header>
-    <h1>EventPro</h1>
+    <div class="brand">
+      <div class="logo">PA</div>
+      <div>
+        <div style="font-weight:800;font-size:15px">ProAudio+Lighting</div>
+        <div style="font-size:12px;color:var(--muted)">Professional Sound, Line-array & Stage Lighting</div>
+      </div>
+    </div>
+
     <nav>
-      <a href="#services">Services</a>
-      <a href="#portfolio">Portfolio</a>
+      <a href="#catalog">Equipment</a>
+      <a href="#programs">Programs</a>
+      <a href="#gallery">Gallery</a>
       <a href="#contact">Contact</a>
     </nav>
   </header>
 
-  <!-- Services Section -->
-  <section id="services">
-    <h2>Our Services</h2>
-    <div class="services">
-      <div class="service-card">
-        <h3>🎉 Wedding Planning</h3>
-        <p>Complete wedding solutions with decor, food & music.</p>
+  <!-- HERO -->
+  <div class="hero" role="banner">
+    <div class="title">
+      <h1>Professional Sound & Stage Setup — Line Arrays • Bins • Mixers • Lighting</h1>
+      <p class="subtitle">End-to-end AV planning for concerts, corporate shows, festivals and theatre. Curated line-array solutions, mixers across brands (Allen & Heath, Yamaha, Midas, Behringer), and Sarpi-style lighting rigs for full program control.</p>
+
+      <div class="cta-row">
+        <button class="btn" id="bookBtn">Request Onsite Quote</button>
+        <button class="btn secondary" id="catalogBtn">View Catalog</button>
       </div>
-      <div class="service-card">
-        <h3>🎤 Corporate Events</h3>
-        <p>Professional setups for meetings, launches & conferences.</p>
-      </div>
-      <div class="service-card">
-        <h3>🎶 Concerts & Parties</h3>
-        <p>Lighting, sound and stage management for large events.</p>
-      </div>
-      <div class="service-card">
-        <h3>🍽 Catering Services</h3>
-        <p>Delicious food menu tailored for your event theme.</p>
+
+      <div class="stats" style="margin-top:16px">
+        <div class="stat"><div class="num">150+</div><div class="lbl">Events / yr</div></div>
+        <div class="stat"><div class="num">24</div><div class="lbl">Line-array models</div></div>
+        <div class="stat"><div class="num">120kW</div><div class="lbl">Peak Power</div></div>
       </div>
     </div>
-  </section>
 
-  <!-- Portfolio Section -->
-  <section id="portfolio">
-    <h2>Our Work</h2>
-    <div class="portfolio">
-      <img src="https://images.unsplash.com/photo-1529636547688-5dbf9b6d2b0c?w=600" alt="Wedding Event">
-      <img src="https://images.unsplash.com/photo-1511795409834-ef04bbd61622?w=600" alt="Concert">
-      <img src="https://images.unsplash.com/photo-1551836022-4c4c79ecde51?w=600" alt="Corporate Event">
-      <img src="https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?w=600" alt="Birthday Party">
+    <div style="padding:12px">
+      <div style="border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,0.03)">
+        <img src="https://images.unsplash.com/photo-1518976024611-7166f9d79b62?w=1200" alt="Stage line array" style="width:100%;height:300px;object-fit:cover;display:block">
+      </div>
     </div>
-  </section>
+  </div>
 
-  <!-- Contact Section -->
-  <section id="contact">
-    <h2>Contact Us</h2>
-    <form id="requestForm">
-      <input type="text" placeholder="Your Name" required>
-      <input type="email" placeholder="Your Email" required>
-      <textarea placeholder="Tell us about your event..." required></textarea>
-      <button type="submit" class="btn">Request a Quote</button>
-    </form>
-  </section>
+  <div class="wrap">
+    <!-- MAIN -->
+    <main class="main">
 
-  <footer>
-    © 2025 EventPro - All Rights Reserved
-  </footer>
+      <!-- Equipment Catalog -->
+      <section class="card" id="catalog" aria-labelledby="catalog-title">
+        <h3 id="catalog-title">Equipment Catalog</h3>
+        <p class="muted">Browse our curated list — speakers, subwoofers, mixers, and lighting consoles. Click any item for detailed specs.</p>
+
+        <div class="filters" style="margin-top:14px">
+          <div class="chip active" data-filter="all">All</div>
+          <div class="chip" data-filter="speakers">Speakers</div>
+          <div class="chip" data-filter="subwoofers">Subwoofers</div>
+          <div class="chip" data-filter="mixers">Mixers</div>
+          <div class="chip" data-filter="lighting">Lighting</div>
+        </div>
+
+        <div class="equip-grid" id="catalogGrid" style="margin-top:12px">
+          <!-- example items -->
+          <div class="equip" data-type="speakers" tabindex="0" data-name="L-Acoustics K2" data-desc="Line-array module, 60° coverage per module, 2x12'' LF + 1.4'' HF" data-img="https://images.unsplash.com/photo-1546443046-ed1ce6ffd1fb?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1546443046-ed1ce6ffd1fb?w=400" alt="K2"></div>
+            <div class="info">
+              <div class="name">L-Acoustics K2</div>
+              <div class="spec small">Line-array • 12'' LF • Premium touring</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="speakers" tabindex="0" data-name="JBL VTX V25" data-desc="High power line-array, long throw, professional touring" data-img="https://images.unsplash.com/photo-1468078809804-4c7b2a4b73e1?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1468078809804-4c7b2a4b73e1?w=400" alt="JBL VTX"></div>
+            <div class="info">
+              <div class="name">JBL VTX V25</div>
+              <div class="spec small">Line-array • Wide dispersion • Touring rig</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="subwoofers" tabindex="0" data-name="Meyer Sound 1100-LFC" data-desc="Powerful cardioid sub with deep extension" data-img="https://images.unsplash.com/photo-1506152983151-bc0f6f5ada77?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1506152983151-bc0f6f5ada77?w=400" alt="Meyer Sub"></div>
+            <div class="info">
+              <div class="name">Meyer 1100-LFC</div>
+              <div class="spec small">Subwoofer • Cardioid • Low-frequency control</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="mixers" tabindex="0" data-name="Yamaha CL5" data-desc="Digital console with flexible I/O and Dante integration" data-img="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400" alt="Yamaha CL"></div>
+            <div class="info">
+              <div class="name">Yamaha CL5</div>
+              <div class="spec small">Digital Mixer • 72ch • Dante • Touring</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="mixers" tabindex="0" data-name="Allen & Heath dLive S7000" data-desc="High-end live console with modular I/O and powerful DSP" data-img="https://images.unsplash.com/photo-1524253482453-3fed8d2fe12b?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1524253482453-3fed8d2fe12b?w=400" alt="dLive"></div>
+            <div class="info">
+              <div class="name">Allen & Heath dLive S7000</div>
+              <div class="spec small">Digital Mixer • Modular • Extensive processing</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="lighting" tabindex="0" data-name="SARPI Series Moving Head 300W" data-desc="Full-color moving head with gobos & framing" data-img="https://images.unsplash.com/photo-1516199420150-0f23d1fd7d32?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1516199420150-0f23d1fd7d32?w=400" alt="Moving Head"></div>
+            <div class="info">
+              <div class="name">SARPI Moving Head 300W</div>
+              <div class="spec small">Lighting • Moving head • Programmable</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="lighting" tabindex="0" data-name="LED Wash 200" data-desc="Smooth color wash fixtures, IP rated options" data-img="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1494438639946-1ebd1d20bf85?w=400" alt="LED Wash"></div>
+            <div class="info">
+              <div class="name">LED Wash 200</div>
+              <div class="spec small">Wash lights • High output • Smooth color mixing</div>
+            </div>
+          </div>
+
+          <div class="equip" data-type="speakers" tabindex="0" data-name="Electro-Voice X-Line" data-desc="Compact line-array solution for medium venues" data-img="https://images.unsplash.com/photo-1506152983151-bc0f6f5ada77?w=800">
+            <div class="thumb"><img src="https://images.unsplash.com/photo-1506152983151-bc0f6f5ada77?w=400" alt="EV XLine"></div>
+            <div class="info">
+              <div class="name">EV X-Line</div>
+              <div class="spec small">Line-array • Medium venues • Scalable</div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Gallery -->
+      <section class="card" id="gallery" aria-labelledby="gallery-title">
+        <h3 id="gallery-title">Gallery — Installations & Events</h3>
+        <p class="muted">Click images to view larger. Photos showcase line-array hangs, bin stacks, FOH mixers and advanced lighting cues.</p>
+
+        <div class="gallery" style="margin-top:12px">
+          <img src="https://images.unsplash.com/photo-1531058020387-3be344556be6?w=800" alt="Stage 1" data-full="https://images.unsplash.com/photo-1531058020387-3be344556be6?w=1600">
+          <img src="https://images.unsplash.com/photo-1488377408355-9f7a64a3d6f6?w=800" alt="Line array hang" data-full="https://images.unsplash.com/photo-1488377408355-9f7a64a3d6f6?w=1600">
+          <img src="https://images.unsplash.com/photo-1506152983151-bc0f6f5ada77?w=800" alt="Bins & subs" data-full="https://images.unsplash.com/photo-1506152983151-bc0f6f5ada77?w=1600">
+          <img src="https://images.unsplash.com/photo-1518578554692-2a7d8f6d8bc4?w=800" alt="Mixing console" data-full="https://images.unsplash.com/photo-1518578554692-2a7d8f6d8bc4?w=1600">
+          <img src="https://images.unsplash.com/photo-1521838039734-5a4bfa0aab47?w=800" alt="Lighting rig" data-full="https://images.unsplash.com/photo-1521838039734-5a4bfa0aab47?w=1600">
+        </div>
+      </section>
+
+      <!-- Program setups -->
+      <section class="card" id="programs" aria-labelledby="programs-title">
+        <h3 id="programs-title">Full Program Setups</h3>
+        <p class="muted">Recommended packages — scalable rigs for different production sizes. Includes FOH, monitor world, power & lighting plots.</p>
+
+        <div class="setup-list" style="margin-top:12px">
+          <div class="setup">
+            <div class="badge" style="background:linear-gradient(90deg,var(--accent1),var(--accent2));color:#021024">Small Club</div>
+            <div>
+              <div style="font-weight:700">Compact Touring Setup</div>
+              <div class="small">2 x 8-module line-array per side • 2 x cardioid subs • 32ch digital mixer • 8 moving heads • FOH power distro</div>
+            </div>
+          </div>
+
+          <div class="setup">
+            <div class="badge" style="background:#263238;color:#fff">Medium Festival</div>
+            <div>
+              <div style="font-weight:700">Main Stage PA</div>
+              <div class="small">6–12 modules per side line-array • 6–12 x subs (cardioid) • 64ch console (Dante backbone) • 24 moving heads • Dedicated monitor console</div>
+            </div>
+          </div>
+
+          <div class="setup">
+            <div class="badge" style="background:#1f2937;color:#fff">Large Arena</div>
+            <div>
+              <div style="font-weight:700">Arena Touring Rig</div>
+              <div class="small">Large line-array hangs with flown delays • Multi-kW sub clusters • Redundant FOH racks • Full lighting truss & automation • Rigging engineers included</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- SIDE -->
+    <aside class="side">
+      <div class="card">
+        <h3>Quick Specs</h3>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">
+          <div class="small"><strong>Power:</strong><br>Up to 150kW RMS</div>
+          <div class="small"><strong>Mixers:</strong><br>Yamaha, Midas, dLive, Allen & Heath</div>
+          <div class="small"><strong>Speakers:</strong><br>L-Acoustics, JBL, Meyer, EV</div>
+          <div class="small"><strong>Lighting:</strong><br>SARPI moving heads, LED wash, strobes</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>Service Info</h3>
+        <p class="small">We offer engineering, rigging, FOH/MON operation, pre-production meetings, CAD truss & power plots, and automation programming for lighting and audio playback.</p>
+      </div>
+
+      <div class="card" id="contact">
+        <h3>Contact & Request</h3>
+        <p class="muted small">Request a quote or schedule a site visit. Provide event date, location and expected attendance for fastest response.</p>
+
+        <form id="contactForm" style="margin-top:10px">
+          <input type="text" id="name" placeholder="Your name" required />
+          <input type="email" id="email" placeholder="Email" required />
+          <select id="eventType">
+            <option value="concert">Concert / Festival</option>
+            <option value="corporate">Corporate Event</option>
+            <option value="theatre">Theatre / Show</option>
+            <option value="private">Private Party</option>
+          </select>
+          <div class="row">
+            <input type="text" id="location" placeholder="City / Venue" required />
+            <input type="text" id="attendees" placeholder="Est. attendance" />
+          </div>
+          <textarea id="notes" placeholder="More details (date, special requirements)"></textarea>
+
+          <div class="submit-row" style="margin-top:8px">
+            <button type="submit" class="btn">Send Request</button>
+            <button type="button" id="phoneBtn" class="btn secondary">Call: +91 98765 43210</button>
+          </div>
+        </form>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Floating Request Button -->
+  <button aria-label="Request Quote" class="float-btn" id="floatRequest">
+    Request Quote
+    <span class="pulse"></span>
+  </button>
+
+  <!-- Image Modal -->
+  <div class="modal" id="modal" role="dialog" aria-hidden="true">
+    <div class="inner" role="document">
+      <button id="closeModal" style="float:right;background:transparent;border:0;color:var(--muted);font-weight:700;cursor:pointer">✕ Close</button>
+      <img id="modalImg" src="" alt="Preview">
+      <div style="margin-top:10px;color:var(--muted);font-size:13px" id="modalCaption"></div>
+    </div>
+  </div>
 
   <script>
-    document.getElementById("requestForm").addEventListener("submit", function(e) {
+    // --- Interactions: Filters, modal, equipment click, gallery, contact form ---
+    const chips = document.querySelectorAll('.chip');
+    const equipItems = document.querySelectorAll('.equip');
+    const catalogGrid = document.getElementById('catalogGrid');
+
+    chips.forEach(chip => {
+      chip.addEventListener('click', () => {
+        chips.forEach(c=>c.classList.remove('active'));
+        chip.classList.add('active');
+        const filter = chip.dataset.filter;
+        equipItems.forEach(it => {
+          if(filter === 'all' || it.dataset.type === filter) it.style.display = '';
+          else it.style.display = 'none';
+        });
+      });
+    });
+
+    // Open modal with equipment detail
+    function openModal(imgSrc, title, desc){
+      document.getElementById('modalImg').src = imgSrc;
+      document.getElementById('modalCaption').textContent = title + " — " + desc;
+      document.getElementById('modal').classList.add('show');
+      document.getElementById('modal').setAttribute('aria-hidden','false');
+    }
+    function closeModal(){
+      document.getElementById('modal').classList.remove('show');
+      document.getElementById('modal').setAttribute('aria-hidden','true');
+    }
+    document.getElementById('closeModal').addEventListener('click', closeModal);
+    document.getElementById('modal').addEventListener('click', (e)=>{ if(e.target === e.currentTarget) closeModal(); });
+
+    equipItems.forEach(item => {
+      item.addEventListener('click', () => {
+        const img = item.dataset.img;
+        const title = item.dataset.name;
+        const desc = item.dataset.desc;
+        openModal(img, title, desc);
+      });
+      item.addEventListener('keydown', (e)=>{ if(e.key === 'Enter' || e.key === ' ') item.click(); });
+    });
+
+    // Gallery click -> modal
+    document.querySelectorAll('.gallery img').forEach(img=>{
+      img.addEventListener('click', ()=>{ openModal(img.dataset.full || img.src, img.alt || 'Image', 'Installation photo'); });
+    });
+
+    // Floating request & header CTA
+    document.getElementById('floatRequest').addEventListener('click', ()=>{ document.getElementById('contact').scrollIntoView({behavior:'smooth'}); });
+    document.getElementById('bookBtn').addEventListener('click', ()=>{ document.getElementById('contact').scrollIntoView({behavior:'smooth'}); });
+    document.getElementById('catalogBtn').addEventListener('click', ()=>{ document.getElementById('catalog').scrollIntoView({behavior:'smooth'}); });
+
+    // Contact form handling (demo)
+    document.getElementById('contactForm').addEventListener('submit', function(e){
       e.preventDefault();
-      alert("✅ Your request has been sent! We’ll get back to you soon.");
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      // Lightweight validation
+      if(!name || !email){ alert('Please fill name & email'); return; }
+      alert('✅ Request sent. Our team will contact you at ' + email + ' within 24 hours.');
       this.reset();
     });
+
+    document.getElementById('phoneBtn').addEventListener('click', ()=>{ window.location.href = 'tel:+919876543210'; });
+
+    // Keyboard: esc closes modal
+    document.addEventListener('keydown', (e)=>{ if(e.key === 'Escape') closeModal(); });
+
+    // Accessibility: focus outline on keyboard nav
+    document.body.addEventListener('keydown', (e)=>{ if(e.key === 'Tab'){ document.body.classList.add('show-focus'); }});
   </script>
 </body>
 </html>
